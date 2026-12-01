@@ -1,0 +1,93 @@
+\documentclass[a4paper,11pt,fontset=fandol,scheme=plain]{ctexart}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={围长趋于无穷的图与偶距离点对}}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{2em}
+\linespread{1.10}
+\renewcommand{\refname}{参考文献}
+\newtheorem{theorem}{定理}
+\renewcommand{\proofname}{证明}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 围长趋于无穷的图与偶距离点对}\\[0.45em]
+{\large \emph{Written on the Wall} 第 111 号附注中的问题}
+\end{center}
+
+\noindent\textbf{摘要}\quad
+连通图的围长能否趋于无穷，同时距离为偶数的点对比例趋于零？本文用等长奇数路径连接原顶点，再添加成组的叶，给出肯定答案。在无三角条件下，另给出一个可三着色的构造，使每个充分大的阶数 $n$ 都能达到 $O(n^{-1/2})$ 的比例。
+
+\section{原问题}
+
+对连通简单图 $G$，记 $d_G(u,v)$ 为最短路径长度，令
+\[
+    \operatorname{Even}_G(v)=\#\{u:d_G(u,v)\text{ 为偶数}\},\qquad
+    \rho(G)=\frac{1}{|V(G)|^2}\sum_{v\in V(G)}\operatorname{Even}_G(v).
+\]
+这里点对有序，且计入距离为零的 $(v,v)$。据\emph{Written on the Wall} 第 47 页第 111 号附注，Shearer 在 1988 年 7 月猜测，无三角图中 $\rho(G)$ 的最小值随图的阶数增大而趋于零。同页还问围长趋于无穷时会如何。以下用具体的图族回答围长问题。\cite{wall}
+
+\section{围长与偶距离比例可以同时控制}
+
+\begin{theorem}\label{thm:girth}
+存在连通简单图族，其围长趋于无穷，且偶距离点对的比例趋于零。
+\end{theorem}
+
+\begin{proof}
+取 $t\geq 3$ 个原顶点，给每一对不同的原顶点加入两条长为奇数 $\ell\geq3$ 的路径。任意两条路径没有公共内部顶点。为和 Lean 中的编号一致，每个原顶点另接上一条长为 $\ell-1$ 的单端路径。最后，每个原顶点接上 $B\geq1$ 片新叶。
+
+单端路径与叶均不在环上。环进入一条连接路径后，必须走完这条路径到达另一个原顶点，因为内部顶点的度均为 $2$。环至少走完两条连接路径，而同一对原顶点之间的两条路径组成一个环，所以围长恰好是 $2\ell$。
+
+挂在不同原顶点上的两片叶之间的距离为 $\ell+2$。原顶点之间可以沿一条连接路径到达，且到另一个原顶点至少走完一条连接路径。这个距离为奇数。因此偶距离点对要么是同组叶对，要么至少涉及一个未在最后一步添加的顶点。除去最后加上的叶，剩余的顶点数为 $a=t+t^2(\ell-1)$，全图阶数为 $N=a+tB$，则
+\[
+    \rho(G)\leq\frac{tB^2+2aN}{N^2}\leq \frac1t + \frac{2a}{tB}.
+\]
+取 $B=t^2\ell$，则 $a\leq B$，因此 $\rho(G)\leq 3/t$。随后令 $\ell$ 与 $t$ 分别趋于无穷，围长 $2\ell$ 趋于无穷，而 $\rho(G)$ 趋于零。
+\end{proof}
+
+\medskip\noindent\textbf{Lean 验证。}\quad
+配套源码在 Lean 4.21.0 与 Mathlib v4.21.0 中验证定理~\ref{thm:girth}。给定正整数 $k$ 与围长下界 $g$，构造的图连通、每个环的长度至少为 $g$，且 $k$ 倍的偶距离点对数严格小于 $|V(G)|^2$。精确围长 $2\ell$ 和冠图的逐阶估计由正文给出。检索公开论文、GitHub 与 GitLab，未发现先前明确给出这一同时极限结论的资料。
+
+\clearpage
+
+\section{冠图上的构造}
+
+\begin{theorem}\label{thm:main}
+对每个整数 $n\geq9$，存在一个 $n$ 顶点的连通、可三着色的无三角图 $G$，使得
+\[
+    \rho(G)\leq\frac{1}{\lfloor\sqrt n\rfloor}+
+        \frac{4\lfloor\sqrt n\rfloor}{n}.
+\]
+\end{theorem}
+
+\begin{proof}
+取 $t=\lfloor\sqrt n\rfloor$。引入 $2t$ 个辅助顶点 $L_i,R_i$（$1\leq i\leq t$），并用边 $L_iR_j$（$i\neq j$）把它们连成冠图，即完全二部图去掉一组完美匹配。把剩余 $n-2t$ 个顶点尽量均分为 $t$ 个非空组 $T_i$，每个 $T_i$ 中的顶点都恰好连到 $L_i,R_i$。
+
+辅助顶点诱导二部图。含一个 $T_i$ 中顶点的三角形需要边 $L_iR_i$，这条边不在图中。所有组内顶点之间也没有边，故全图无三角形。分别给所有 $L_i$、所有 $R_i$ 以及所有 $T_i$ 中的顶点着三种颜色，得到一个合法着色。当 $t\geq3$ 时，冠图连通。例如不同的 $L_i,L_j$ 可经某个 $R_k$ 以两步到达，且每个 $R_j$ 至少有一个邻居。添入各组顶点后，图仍连通。
+
+设 $x\in T_i$、$y\in T_j$ 且 $i\neq j$。两者既不相邻也没有公共邻点，而 $x,L_i,R_j,y$ 是一条长为 3 的路径，故 $d_G(x,y)=3$。因此偶距离点对要么同属某个 $T_i$，要么至少有一个辅助顶点。
+
+记 $b_i=|T_i|$。均分给出 $b_i\leq\lceil(n-2t)/t\rceil\leq n/t$，因此同组有序点对不超过
+\[
+    \sum_{i=1}^t b_i^2\leq\frac{n}{t}\sum_{i=1}^t b_i\leq\frac{n^2}{t}.
+\]
+至少有一个辅助顶点的有序点对不超过 $2(2t)n$。相加后除以 $n^2$ 即得定理~\ref{thm:main}。右侧趋于零，所以相应的最小值也趋于零。
+\end{proof}
+
+若每组同为 $B$ 个顶点，还可给出偶距离点对的精确数。两端都在组内的贡献为 $tB^2$。组内顶点到其他组的辅助顶点均为距离 2，到本组的两个辅助顶点均为距离 1，两种次序共贡献 $4tB(t-1)$。同侧辅助顶点距离为 0 或 2，异侧仅下标相同的点对距离为 2，所以辅助顶点之间贡献 $2t^2+2t$。总数为
+\[
+    tB^2+4tB(t-1)+2t^2+2t.
+\]
+
+\section{与早期结果的关系}
+
+Delorme 于 1985 年构造了广义四边形的极性商图，阶数为 $(q+1)(q^2+1)$，最大度至多 $q+1$，直径为 $3$。商图中的三角形会提升为关联图中的六环，而关联图的围长是 $8$，故商图无三角形。对每个顶点，距离为偶数的点只能在距离零或二处，至多有 $1+(q+1)q$ 个。因此商图已给出 $\rho=O(1/q)$ 的序列。平衡复制各顶点并保留各组之间的完整邻接，可覆盖连续的阶数。相邻构造的阶数相差至多常数倍，故相应的逐阶界是 $O(n^{-1/3})$。原题第 48 页也指出了利用接近 Moore 界的图来证明定性结论的思路。本文重点是同时增长的围长和更快的逐阶上界。\cite{wall,delorme}
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\small
+\bibitem{wall} S. Fajtlowicz. \href{https://independencenumber.wordpress.com/wp-content/uploads/2012/08/wow-july2004.pdf#page=47}{\emph{Written on the Wall}}. 2004 年存档版，第 47 页，第 111 号附注。
+\bibitem{delorme} C. Delorme. Grands graphes de degr\'e et diam\`etre donn\'es. \emph{European Journal of Combinatorics} 6 (1985), 291--302. \href{https://doi.org/10.1016/S0195-6698(85)80043-3}{DOI: 10.1016/S0195-6698(85)80043-3}.
+\end{thebibliography}
+\end{document}
